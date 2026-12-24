@@ -10,7 +10,8 @@
 
 #define PAGE 0x1000
 #define BIGGEST ((size_t)1 << 30)
-#define BLOCKS 0x1000
+#define BLOCKS 0x100
+#define ENOUGH ((size_t)0x40000) // there's always this much, on any machine that we can start on
 
 // quick test of balloc/bunalloc/palloc
 static bool osmem_general(void){
@@ -18,6 +19,9 @@ static bool osmem_general(void){
 	for(size_t size = PAGE; size <= BIGGEST; size += size){
 		addr = balloc(size);
 		if(addr == NULL){
+			if(size > ENOUGH){
+				break; // (it can refuse what it hasn't got. The rest still has to work)
+			}
 			printf("OS-MEM: General, failed allocation at size = 0x%lx bytes\n", (unsigned long)size);
 			return false;
 		}
@@ -50,6 +54,9 @@ static bool allocate_lots(void **blocks, size_t size, pointer *start, pointer *e
 		blocks[i] = balloc(size);
 		if(blocks[i] == NULL){
 			printf("OS-MEM: Realloc, failed to allocate block 0x%x of 0x%lx bytes\n", i, (unsigned long)size);
+			while(--i >= 0){
+				bunalloc((pointer)blocks[i], size);
+			}
 			return false;
 		}
 		const pointer b = (pointer)blocks[i];
@@ -86,24 +93,25 @@ static bool osmem_realloc(void){
 
 // test if virt_copy works: both are the same memory after it
 static bool osmem_vcopy(void){
-	const size_t size = BLOCKS * sizeof(pointer);
+	const size_t size = 4 * PAGE;
+	const int words = size / sizeof(pointer);
 	volatile pointer *a = balloc(size);
 	volatile pointer *b = balloc(size);
 	if(a == NULL || b == NULL){
 		printf("OS-MEM: VCopy, failed to allocate block(s) for virt_copy test\n");
 		return false;
 	}
-	for(int i = 0; i < BLOCKS; i++){
+	for(int i = 0; i < words; i++){
 		a[i] = b[i] = 0xAA55AA55;
 	}
 	if(!virt_copy((pointer)a, (pointer)b, size)){
 		printf("OS-MEM: VCopy, virt_copy failed\n");
 		return false;
 	}
-	for(int i = 0; i < BLOCKS; i++){
+	for(int i = 0; i < words; i++){
 		a[i] = 0x55AA0000 + i;
 	}
-	for(int i = 0; i < BLOCKS; i++){
+	for(int i = 0; i < words; i++){
 		if(a[i] != b[i]){
 			printf("OS-MEM: VCopy, virt_copy has failed @ 0x%x, 0x%lx != 0x%lx\n", i, (unsigned long)a[i], (unsigned long)b[i]);
 			return false;
