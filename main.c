@@ -1,7 +1,7 @@
 //              ---- main.c ----
 // this source code (making up part of the complaince tester)
-// is copyright 2007-2008 Scott Parlane, ALL RIGHTS RESERVED
-// this code is covered by the BGL (BFOS Global License)
+// is copyright 2007-2008 Scott Parlane
+// SPDX-License-Identifier: GPL-3.0-only
 
 // this program is designed to test compliance with BFOS specs
 // please enable the spec you wish to test below
