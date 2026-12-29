@@ -1,7 +1,7 @@
 //              ---- api-os-ipc.c ----
 // this source code (making up part of the complaince tester)
-// is copyright 2007-2008 Scott Parlane, ALL RIGHTS RESERVED
-// this code is covered by the BGL (BFOS Global License)
+// is copyright 2007-2008 Scott Parlane
+// SPDX-License-Identifier: GPL-3.0-only
 
 #include "string.h"
 #include "sys/os.h"
